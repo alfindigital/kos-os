@@ -1,0 +1,45 @@
+﻿from playwright.sync_api import sync_playwright,expect
+from pathlib import Path
+import sys
+with sync_playwright() as w:
+ b=w.chromium.launch(channel='chrome')
+ for width in [360,1280]:
+  p=b.new_page(viewport={'width':width,'height':850})
+  p.set_default_timeout(3500)
+  p.on('dialog',lambda d:d.accept())
+  errors=[]
+  p.on('pageerror',lambda e:errors.append(str(e)))
+  p.goto(sys.argv[1] if len(sys.argv)>1 else Path('index.html').resolve().as_uri())
+  p.wait_for_selector('#switch')
+  req=[]
+  p.on('request',lambda r:req.append(r.url))
+  assert p.locator('.rooms article').count()==6
+  assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  p.click('#lang')
+  p.click('#switch')
+  assert not p.locator('.rooms article').count()
+  p.click('#add')
+  for k,v in dict(name='A1',tenant='Test',rent='900000',start='110',end='165').items():p.fill('#'+k,v)
+  p.click('#save')
+  assert '982.500' in p.inner_text('.rooms')
+  p.click('#pay0')
+  p.fill('#amount','1000000')
+  p.click('#save')
+  assert p.inner_text('#warn')
+  p.fill('#amount','350000')
+  p.click('#save')
+  assert '632.500' in p.inner_text('.rooms')
+  p.click('#issue0')
+  p.fill('#note','AC')
+  p.click('#save')
+  with p.expect_download() as download:p.click('#backup')
+  p.click('#roll')
+  assert '900.000' in p.inner_text('.rooms') and '(1)' in p.inner_text('#issue0')
+  p.set_input_files('#file',download.value.path())
+  expect(p.locator('.rooms')).to_contain_text('632.500')
+  assert not req and not errors,(req,errors)
+  p.reload()
+  p.click('#switch')
+  assert '632.500' in p.inner_text('.rooms')
+  print(width,'OK')
+ b.close()
