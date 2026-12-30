@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://aturkos.web.id/sitemap.xml

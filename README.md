@@ -1,6 +1,6 @@
 ﻿# Kos OS
 
-[Indonesia](https://alfin.is-a.dev/kos-os/) · [English](https://alfin.is-a.dev/kos-os/?lang=en)
+[Indonesia](https://aturkos.web.id/) · [English](https://aturkos.web.id/?lang=en)
 
 Track boarding house occupancy, rent instalments, electricity and maintenance in a single browser. No server, sign-in or payment processing. MIT.
 
